@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistem Rental Gadget OOP</title>
+    <style>
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #fce4ec; /* Background sangat muda, pink pucat */
+        color: #333;
+        margin: 0;
+        padding: 0;
+    }
+    .container {
+        width: 90%;
+        max-width: 1200px;
+        margin: 40px auto;
+        background-color: #ffffff;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 6px 15px rgba(255, 105, 180, 0.2); /* Bayangan pink */
+    }
+    h1 {
+        color: #ff69b4; /* Pink terang (Hot Pink) */
+        border-bottom: 2px solid #ffb6c1; /* Pink muda */
+        padding-bottom: 10px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    h2 {
+        color: #880e4f; /* Pink gelap/Maroon */
+        margin-top: 25px;
+        padding-bottom: 5px;
+        border-bottom: 1px dashed #f8bbd0;
+    }
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        margin-top: 15px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    th, td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid #f48fb1; /* Border pink sedang */
+    }
+    th {
+        background-color: #f8bbd0; /* Header pink muda */
+        color: #495057;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    tr:hover {
+        background-color: #ffebee; /* Hover pink pucat */
+    }
+    .tersedia {
+        background-color: #e8f5e9; /* Tetap hijau muda untuk indikasi ketersediaan */
+    }
+    .disewa {
+        background-color: #fce4ec; /* Pink sangat muda untuk status disewa */
+    }
+    .btn-action {
+        padding: 8px 15px;
+        text-decoration: none;
+        border-radius: 5px;
+        font-weight: bold;
+        transition: background-color 0.3s;
+    }
+    .btn-sewa {
+        background-color: #ff69b4; /* Pink terang */
+        color: white;
+    }
+    .btn-sewa:hover {
+        background-color: #db7093; /* Pink lebih gelap saat hover */
+    }
+    .btn-kembalikan {
+        background-color: #dc3545; /* Tetap merah untuk indikasi pengembalian */
+        color: white;
+    }
+    .btn-kembalikan:hover {
+        background-color: #c82333;
+    }
+</style>
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Sewa Kamera Dan Iphone Cikarang</h1>
+
+        <div class="list-aset">
+            
+            <h2>Daftar Aset Tersedia</h2>
+            <table>
+                <tr class="tersedia">
+                    <th>ID Aset</th>
+                    <th>Model</th>
+                    <th>Harga/Hari</th>
+                    <th>Deposit</th>
+                    <th>Aksi</th>
+                </tr>
+                {% for aset in aset_tersedia %}
+                <tr>
+                    <td>{{ aset.id_aset }}</td>
+                    <td>{{ aset.nama_model }} ({{ aset }})</td> 
+                    <td>{{ aset.format_harga(aset.harga_per_hari) }}</td>
+                    <td>{{ aset.format_harga(aset.deposit) }}</td>
+                    <td><a href="{{ url_for('sewa_aset', id_aset=aset.id_aset) }}" class="btn-action btn-sewa">SEWA</a></td>
+                </tr>
+                {% endfor %}
+                {% if not aset_tersedia %}
+                <tr>
+                    <td colspan="5">Semua aset sedang disewa!</td>
+                </tr>
+                {% endif %}
+            </table>
+
+            <h2>Aset Sedang Disewa</h2>
+            <table>
+                <tr class="disewa">
+                    <th>ID Aset</th>
+                    <th>Model</th>
+                    <th>Penyewa</th>
+                    <th>Aksi</th>
+                </tr>
+                {% for aset in aset_disewa %}
+                <tr>
+                    <td>{{ aset.id_aset }}</td>
+                    <td>{{ aset.nama_model }}</td>
+                    <td>{{ rental_app_oop.daftar_pelanggan.get(aset.penyewa_id) }}</td>
+                    <td><a href="{{ url_for('kembalikan_aset', id_aset=aset.id_aset) }}" class="btn-action btn-kembalikan">KEMBALIKAN</a></td>
+                </tr>
+                {% endfor %}
+                {% if not aset_disewa %}
+                <tr>
+                    <td colspan="4">Tidak ada aset yang sedang disewa.</td>
+                </tr>
+                {% endif %}
+            </table>
+        </div>
+    </div>
+</body>
+</html> 

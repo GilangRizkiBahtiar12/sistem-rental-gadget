@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Proses Sewa Aset</title>
+    <style>
+        /* (Gaya CSS Tetap Sama) */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fce4ec;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            width: 90%;
+            max-width: 600px;
+            margin: 40px auto;
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(255, 105, 180, 0.2);
+        }
+        h1 {
+            color: #ff69b4;
+            border-bottom: 2px solid #ffb6c1;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        h2 {
+            color: #880e4f;
+            margin-top: 20px;
+        }
+        label {
+            display: block; 
+            margin-top: 15px; 
+            font-weight: 600;
+            color: #495057;
+        }
+        input[type="number"], input[type="text"], select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #f8bbd0;
+            border-radius: 6px;
+            box-sizing: border-box; 
+        }
+        .btn-submit {
+            background-color: #ff69b4; 
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 25px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+        .btn-submit:hover {
+            background-color: #db7093; 
+        }
+        .summary-box {
+            border: 2px solid #ffb6c1;
+            padding: 20px;
+            margin-top: 25px;
+            background-color: #ffebee; 
+            border-radius: 8px;
+        }
+        .summary-box h3 {
+            color: #dc3545; 
+            margin-top: 10px;
+        }
+        .back-link {
+            display: block;
+            margin-top: 20px;
+            text-align: center;
+            color: #ff69b4;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .back-link:hover {
+            color: #db7093;
+        }
+        .qris-container {
+            text-align: center;
+            padding: 15px;
+            border: 1px solid #ffb6c1;
+            margin-top: 15px;
+            background-color: #ffffff;
+            border-radius: 8px;
+        }
+        .qris-code {
+            max-width: 200px;
+            height: auto;
+            border: 5px solid #ff69b4;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% if total_bayar is defined %}
+            <h1 style="color:#ff69b4;"> Sewa Berhasil Dikonfirmasi!✅ </h1>
+            <div class="summary-box">
+                <h2>Detail Transaksi</h2>
+                <p><strong>Penyewa:</strong> {{ pelanggan_id.nama }}</p> 
+                <p><strong>Aset Disewa:</strong> {{ aset.nama_model }} (ID: {{ aset.id_aset }})</p>
+                <p><strong>Durasi Sewa:</strong> {{ jumlah_hari }} hari</p>
+                <p><strong>Via Pembayaran:</strong> {{ via_pembayaran }}</p>
+                <hr>
+                <p><strong>Biaya Sewa Dasar (+ Layanan):</strong> {{ aset.format_harga(total_sewa) }}</p>
+                <p><strong>Deposit Jaminan:</strong> {{ aset.format_harga(aset.deposit) }}</p>
+                <h3>TOTAL PEMBAYARAN: {{ aset.format_harga(total_bayar) }}</h3>
+                
+                {% if via_pembayaran == 'QRIS' %}
+                    <div class="qris-container">
+                        <p style="font-weight: bold; color: #ff69b4;">SCAN QRIS DI BAWAH INI UNTUK PEMBAYARAN</p>
+                        <img src="{{ url_for('static', filename='qris_palsu.JPG') }}" alt="QRIS Dummy Code" class="qris-code">
+                        <p style="font-size: small; color: #880e4f;">**Pastikan total pembayaran yang di-scan adalah Rp{{ total_bayar | int }}</p>
+                    </div>
+                {% else %}
+                    <p class="catatan" style="font-size: small; color: #6c757d;">*Transfer ke rekening/nomor {{ via_pembayaran }} yang akan diinformasikan.</p>
+                {% endif %}
+                </div>
+            <a href="{{ url_for('index') }}" class="back-link">Kembali ke Daftar Aset</a>
+
+        {% else %}
+            <h1>Formulir Sewa Aset</h1>
+            <h2>{{ aset.nama_model }}</h2>
+            <p style="font-size: large;">Harga Sewa Harian: {{ aset.format_harga(aset.harga_per_hari) }} | Deposit: {{ aset.format_harga(aset.deposit) }}</p>
+            
+            <form method="POST">
+                
+                <label for="nama_pelanggan">Nama Pelanggan:</label>
+                <input type="text" name="nama_pelanggan" id="nama_pelanggan" placeholder="Masukkan Nama Lengkap" required>
+                
+                <label for="jumlah_hari">Durasi Sewa (Hari):</label>
+                <input type="number" name="jumlah_hari" id="jumlah_hari" min="1" required>
+
+                <label for="via_pembayaran">Via Pembayaran:</label>
+                <select name="via_pembayaran" id="via_pembayaran" required>
+                    <option value="">-- Pilih Metode --</option>
+                    
+                    <optgroup label="QRIS & E-Wallet">
+                        <option value="QRIS">QRIS (Recommended)</option>
+                        <option value="Gopay">Gopay</option>
+                        <option value="OVO">OVO</option>
+                        <option value="Dana">Dana</option>
+                        <option value="ShopeePay">ShopeePay</option>
+                    </optgroup>
+                    
+                    <optgroup label="Transfer Bank">
+                        <option value="BCA">BCA</option>
+                        <option value="Mandiri">Mandiri</option>
+                        <option value="BNI">BNI</option>
+                        <option value="BRI">BRI</option>
+                        <option value="CIMB Niaga">CIMB Niaga</option>
+                    </optgroup>
+                </select>
+
+                <button type="submit" class="btn-submit">Konfirmasi Sewa & Daftar</button>
+            </form>
+        {% endif %}
+    </div>
+</body>
+</html>
